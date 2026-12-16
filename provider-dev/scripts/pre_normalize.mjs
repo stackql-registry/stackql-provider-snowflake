@@ -184,7 +184,18 @@ const STRIP_HEADER_PARAMS = new Set(['User-Agent', 'Accept', 'X-Snowflake-Author
 // contracts, so minimal typed schemas for the JSON (non-streaming) mode are
 // injected here; `stream` defaults false - SSE mode is out of scope, as with
 // every prior build's streaming exclusions.
+//
+// Free-form REQUEST objects (messages, tools, tool_choice, response_format)
+// are declared {type: object, additionalProperties: true}: a bare
+// {type: object} is lowered to type: string by the provider-utils normalize
+// pass (opaque object -> JSON-blob column), and stackql >= 1.0 (omnisdk)
+// coerces JSON request bodies to the declared types - a string-typed
+// messages item rejects an object, and a string-typed response_format is
+// sent as a JSON string. Response objects stay bare: they are meant to
+// surface as JSON-blob columns.
 // ---------------------------------------------------------------------------
+
+const REQUEST_OBJECT = { type: 'object', additionalProperties: true };
 
 const CORTEX_GENERIC_SCHEMAS = {
   CortexAnthropicMessagesRequest: {
@@ -193,7 +204,7 @@ const CORTEX_GENERIC_SCHEMAS = {
     required: ['model', 'messages', 'max_tokens'],
     properties: {
       model: { type: 'string', description: 'Model that will complete the prompt.' },
-      messages: { type: 'array', description: 'Input messages.', items: { type: 'object' } },
+      messages: { type: 'array', description: 'Input messages.', items: { ...REQUEST_OBJECT } },
       max_tokens: { type: 'integer', description: 'Maximum number of tokens to generate.' },
       system: { type: 'string', description: 'System prompt.' },
       temperature: { type: 'number', description: 'Amount of randomness injected into the response.' },
@@ -201,8 +212,8 @@ const CORTEX_GENERIC_SCHEMAS = {
       top_k: { type: 'integer', description: 'Only sample from the top K options for each token.' },
       stop_sequences: { type: 'array', description: 'Custom sequences that will stop generation.', items: { type: 'string' } },
       stream: { type: 'boolean', description: 'Must be false or omitted - streaming (SSE) responses are out of scope.', default: false },
-      tools: { type: 'array', description: 'Definitions of tools the model may use.', items: { type: 'object' } },
-      tool_choice: { type: 'object', description: 'How the model should use the provided tools.' }
+      tools: { type: 'array', description: 'Definitions of tools the model may use.', items: { ...REQUEST_OBJECT } },
+      tool_choice: { ...REQUEST_OBJECT, description: 'How the model should use the provided tools.' }
     }
   },
   CortexAnthropicMessagesResponse: {
@@ -225,7 +236,7 @@ const CORTEX_GENERIC_SCHEMAS = {
     required: ['model', 'messages'],
     properties: {
       model: { type: 'string', description: 'Model to use for the completion.' },
-      messages: { type: 'array', description: 'Messages comprising the conversation so far.', items: { type: 'object' } },
+      messages: { type: 'array', description: 'Messages comprising the conversation so far.', items: { ...REQUEST_OBJECT } },
       max_completion_tokens: { type: 'integer', description: 'Upper bound for generated completion tokens.' },
       temperature: { type: 'number', description: 'Sampling temperature.' },
       top_p: { type: 'number', description: 'Nucleus sampling threshold.' },
@@ -234,9 +245,9 @@ const CORTEX_GENERIC_SCHEMAS = {
       stop: { type: 'array', description: 'Sequences where the API will stop generating.', items: { type: 'string' } },
       presence_penalty: { type: 'number', description: 'Penalize new tokens based on presence so far.' },
       frequency_penalty: { type: 'number', description: 'Penalize new tokens based on frequency so far.' },
-      response_format: { type: 'object', description: 'Output format specification (e.g. JSON mode).' },
-      tools: { type: 'array', description: 'Tools the model may call.', items: { type: 'object' } },
-      tool_choice: { type: 'object', description: 'Controls which (if any) tool is called.' },
+      response_format: { ...REQUEST_OBJECT, description: 'Output format specification (e.g. JSON mode).' },
+      tools: { type: 'array', description: 'Tools the model may call.', items: { ...REQUEST_OBJECT } },
+      tool_choice: { ...REQUEST_OBJECT, description: 'Controls which (if any) tool is called.' },
       user: { type: 'string', description: 'Stable end-user identifier.' }
     }
   },
