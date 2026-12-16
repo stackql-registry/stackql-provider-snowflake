@@ -9,7 +9,7 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage snowflake resources using SQL
+description: "Query, deploy and manage the chat_completions resource in the snowflake cortex service using SQL"
 custom_edit_url: null
 image: /img/stackql-snowflake-provider-featured-image.png
 ---

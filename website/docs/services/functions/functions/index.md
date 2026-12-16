@@ -9,7 +9,7 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage snowflake resources using SQL
+description: "Query, deploy and manage the functions resource in the snowflake functions service using SQL"
 custom_edit_url: null
 image: /img/stackql-snowflake-provider-featured-image.png
 ---
